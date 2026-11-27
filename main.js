@@ -1,5 +1,5 @@
 /* Neha Pandey · desk portfolio
-   Flow: loader → spotlight finds the desk → hover the objects → scroll (or press E) to walk into the monitor → desktop UI. */
+   Flow: dark loading bar → step into the room → hover the objects → scroll (or press E) to walk into the monitor → desktop UI. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -39,11 +39,15 @@
     { id: 'orchid', name: 'Orchids', hint: 'Watered on Sundays', snd: 'chime', tilt: 2, pts: [[428, 172], [470, 118], [522, 78], [582, 74], [628, 110], [622, 152], [600, 216], [602, 282], [566, 300], [562, 372], [480, 374], [474, 312], [444, 332], [408, 250]] },
     { id: 'monitor', name: 'Selected work', hint: 'Press E to walk up', snd: 'tick', pts: [[632, 112], [998, 100], [998, 322], [880, 330], [896, 374], [744, 376], [800, 330], [636, 312]] },
     { id: 'diary', name: 'Pressed-flower diary', hint: 'Overfilled, on purpose', snd: 'paper', tilt: -2, pts: [[500, 406], [630, 354], [656, 396], [642, 428], [520, 430]] },
-    { id: 'keyboard', name: 'Keyboard', hint: 'Where the work gets typed', snd: 'click', pts: [[686, 384], [862, 370], [928, 386], [928, 414], [700, 410]] },
+    { id: 'keyboard', name: 'Keyboard', hint: 'Where the work gets typed', snd: 'click', pts: [[686, 384], [862, 370], [874, 402], [700, 410]] },
     { id: 'controller', name: 'Games', hint: 'After hours', snd: 'blip', tilt: 4, pts: [[666, 416], [690, 400], [762, 402], [774, 430], [762, 450], [730, 436], [700, 436], [680, 448]] },
-    { id: 'ipad', name: 'Illustration', hint: 'Sketches in progress', snd: 'scribble', tilt: -1.5, pts: [[912, 442], [958, 354], [1112, 358], [1092, 456], [1150, 420], [1160, 430], [1130, 470], [940, 462]] },
+    { id: 'ipad', name: 'Illustration', hint: 'Sketches in progress', snd: 'scribble', tilt: -1.5, pts: [[912, 442], [958, 354], [1112, 358], [1092, 458], [940, 462]] },
     { id: 'laptop', name: 'Moodboards', hint: 'Orchids, interiors, type', snd: 'click', pts: [[1022, 330], [1134, 298], [1140, 184], [1264, 194], [1232, 330], [1238, 392], [1110, 406], [1030, 352]] },
     { id: 'books', name: 'Reading pile', hint: 'Fiction, mostly', snd: 'thud', tilt: 1.5, pts: [[1226, 400], [1262, 350], [1400, 338], [1412, 372], [1410, 462], [1230, 456]] },
+    { id: 'mouse', name: 'Mouse', hint: 'Mostly for nudging pixels', snd: 'click', tilt: 6, pts: [[880, 388], [906, 382], [928, 392], [926, 412], [896, 416], [880, 406]] },
+    { id: 'pencil', name: 'Pencil', hint: 'Always within reach', snd: 'scribble', tilt: -8, pts: [[1112, 462], [1134, 422], [1146, 426], [1124, 470]] },
+    { id: 'outlet', name: 'The plug', hint: 'Everything runs on this', snd: 'tick', pts: [[1054, 562], [1094, 562], [1096, 618], [1076, 624], [1054, 618]] },
+    { id: 'door', name: 'The door', hint: 'You just came in', snd: 'creak', pts: [[1516, 0], [1672, 0], [1672, 941], [1486, 941], [1530, 500]] },
     { id: 'kuromi', name: 'Kuromi', hint: 'Moral support', snd: 'pip', tilt: -5, pts: [[1404, 342], [1420, 308], [1446, 334], [1492, 328], [1502, 360], [1482, 400], [1484, 470], [1406, 470], [1400, 410]] },
   ];
 
@@ -161,7 +165,7 @@
 
   /* ---------------- camera ---------------- */
   const scene = $('#scene'), hud = $('#hud');
-  let base = { s: 1, tx: 0, ty: 0 }, end = 1, prog = 0, playerLoaded = false, forced = null; // forced: fixed camera position for static previews (?fp=0.5)
+  let base = { s: 1, tx: 0, ty: 0 }, end = 1, prog = 0, playerLoaded = false, forced = null, arrive = 1; // forced: fixed camera position for static previews (?fp=0.5)
   function measure() {
     const vw = innerWidth, vh = innerHeight, s = Math.max(vw / IMG.w, vh / IMG.h);
     base = { s, tx: clamp(vw / 2 - FOCUS.x * s, vw - IMG.w * s, 0), ty: clamp(vh * .42 - FOCUS.y * s, vh - IMG.h * s, 0) };
@@ -172,8 +176,10 @@
   function render() {
     const vw = innerWidth, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
     prog = forced != null ? forced : (max > 0 ? clamp(scrollY / max) : 0);
-    const z = easeIO(clamp(prog / .86)), s = base.s * Math.pow(end / base.s, z);
-    const [fx0, fy0] = toView(FOCUS.x, FOCUS.y), fx = lerp(fx0, vw / 2, z), fy = lerp(fy0, vh / 2, z);
+    const z = easeIO(clamp(prog / .86)), s = base.s * Math.pow(end / base.s, z) * (1 + .22 * arrive);
+    // arrive: 1 = just inside the doorway, 0 = settled in the room
+    const [fx0, fy0] = toView(FOCUS.x, FOCUS.y), fx = lerp(fx0, vw / 2, z) - vw * .1 * arrive, fy = lerp(fy0, vh / 2, z) + vh * .03 * arrive;
+    stage.style.setProperty('--in', Math.pow(arrive, 1.5));
     scene.style.transform = `translate3d(${fx - FOCUS.x * s}px,${fy - FOCUS.y * s}px,0) scale(${s})`;
     screen.style.setProperty('--shade', 1 - z);
     stage.style.setProperty('--hud', 1 - clamp(prog / .06));
@@ -204,46 +210,36 @@
   $('#skip').addEventListener('click', () => travel(1, true));
   $('#sound').addEventListener('click', e => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off'; e.currentTarget.setAttribute('aria-pressed', soundOn); if (soundOn) { audio(); SND.tick(); } });
 
-  /* ---------------- intro: a spotlight looks around, finds the desk, the room lights up ---------------- */
+  /* ---------------- intro: the screen lifts from dark as the camera steps in through the door and settles on the desk ---------------- */
   const dark = $('#dark');
   function intro() {
-    const finish = () => { dark.classList.add('done'); hud.classList.add('show'); document.body.classList.remove('locked'); };
+    const finish = () => { arrive = 0; render(); dark.classList.add('done'); hud.classList.add('show'); document.body.classList.remove('locked'); };
     if (reduced) return finish();
-    const pts = [[190, 150], [520, 230], [FOCUS.x, FOCUS.y]].map(p => toView(...p)), full = Math.hypot(innerWidth, innerHeight) * 1.1, t0 = performance.now(), dur = 3600;
-    setTimeout(() => SND.whoosh(), 1500);
-    const step = now => {
-      const t = clamp((now - t0) / dur); let x, y, r;
-      if (t < .5) { const u = t / .5, seg = Math.min(1, Math.floor(u * 2)), k = easeIO(u * 2 - seg); x = lerp(pts[seg][0], pts[seg + 1][0], k); y = lerp(pts[seg][1], pts[seg + 1][1], k); r = 110 + 26 * Math.sin(u * 9); }
-      else { const u = (t - .5) / .5; x = lerp(pts[2][0], innerWidth / 2, u); y = lerp(pts[2][1], innerHeight / 2, u); r = lerp(136, full, u * u * u); }
-      dark.style.setProperty('--sx', x + 'px'); dark.style.setProperty('--sy', y + 'px'); dark.style.setProperty('--sr', r + 'px');
-      if (t > .78) hud.classList.add('show');
-      t < 1 ? requestAnimationFrame(step) : finish();
-    };
+    const t0 = performance.now(), dur = 2600;
+    const step = now => { const t = clamp((now - t0) / dur); arrive = 1 - (1 - Math.pow(1 - t, 3)); render(); if (t > .7) hud.classList.add('show'); t < 1 ? requestAnimationFrame(step) : finish(); };
     requestAnimationFrame(step);
   }
 
-  /* ---------------- loader ---------------- */
-  const loader = $('#loader'), barFill = $('#barFill'), pct = $('#pct'), tip = $('#tip'), enterBtn = $('#enter');
-  const TIPS = ['Watering the orchids', 'Pressing flowers into the diary', 'Untangling the yarn', 'Tuning the keys', 'Charging the controller', 'Waking the shark', 'Stacking the reading pile', 'Sharpening the pencil'];
-  const assets = ['assets/desk.jpg', 'assets/wallpaper.jpg', ...PROJECTS.map(cover), ...$$('.panel img').map(i => i.getAttribute('src'))];
-  let loaded = 0, shown = 0, ready = false, entered = false; const tStart = performance.now(), MIN = reduced ? 300 : 3200;
+  /* ---------------- loader: a dark screen and one bar, then straight into the room ---------------- */
+  const loader = $('#loader'), barFill = $('#barFill'), pct = $('#pct');
+  const assets = ['assets/desk.jpg', 'assets/wallpaper.jpg', ...PROJECTS.map(cover)];
+  let loaded = 0, shown = 0, entered = false; const tStart = performance.now(), MIN = reduced ? 200 : 1400;
   assets.forEach(src => { const im = new Image(); im.onload = im.onerror = () => loaded++; im.src = src; });
-  let tipI = 0; const tipTimer = setInterval(() => { tip.textContent = TIPS[tipI++ % TIPS.length]; }, 850);
-  (function pump() {
-    const target = Math.min(loaded / assets.length, (performance.now() - tStart) / MIN);
-    shown = Math.max(shown, target); barFill.style.width = shown * 100 + '%'; pct.textContent = Math.round(shown * 100) + '%';
-    if (shown >= 1) { ready = true; clearInterval(tipTimer); tip.textContent = 'The desk is ready'; loader.classList.add('ready'); enterBtn.hidden = false; enterBtn.focus(); }
-    else requestAnimationFrame(pump);
-  })();
   function enter() {
-    if (!ready || entered) return; entered = true; audio(); SND.enter(); buzz(15);
-    scrollTo(0, 0); measure(); loader.classList.add('out'); setTimeout(intro, reduced ? 0 : 450); setTimeout(() => loader.remove(), 1600);
+    if (entered) return; entered = true; scrollTo(0, 0); measure();
+    loader.classList.add('out'); setTimeout(intro, reduced ? 0 : 250); setTimeout(() => loader.remove(), 900);
   }
-  enterBtn.addEventListener('click', enter);
+  (function pump() {
+    shown = Math.max(shown, Math.min(loaded / assets.length, (performance.now() - tStart) / MIN));
+    barFill.style.width = shown * 100 + '%'; pct.textContent = Math.round(shown * 100) + '%';
+    shown >= 1 ? setTimeout(enter, 250) : requestAnimationFrame(pump);
+  })();
+  // Browsers only allow sound after a click, tap or key press, so the first one switches it on.
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => audio(), { passive: true }));
 
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
-    if (!entered) { if (k === 'e' || k === 'enter' || k === ' ') { e.preventDefault(); enter(); } return; }
+    if (!entered) return;
     if (k === 'escape') { if (!closeWin()) travel(0); return; }
     if (desktop.classList.contains('live') && layer.hidden) { if (k === 'arrowright') go(1); if (k === 'arrowleft') go(-1); if (k === 'enter' && document.activeElement === document.body) openProject(cur); }
     else if (k === 'e' && prog < .5) travel(1);
@@ -256,7 +252,7 @@
   const qs = new URLSearchParams(location.search);
   if (qs.has('fp')) forced = parseFloat(qs.get('fp'));
   if (qs.has('stage') || qs.has('p') || qs.has('fp')) {
-    entered = ready = true; clearInterval(tipTimer); loader.remove(); dark.classList.add('done'); hud.classList.add('show'); document.body.classList.remove('locked');
+    entered = true; arrive = 0; loader.remove(); dark.classList.add('done'); hud.classList.add('show'); document.body.classList.remove('locked');
     const p = qs.get('stage') === 'desktop' ? 1 : parseFloat(qs.get('p') || 0);
     requestAnimationFrame(() => { measure(); scrollTo(0, p * (document.documentElement.scrollHeight - innerHeight)); render(); });
     if (qs.get('hover')) $(`.spot[data-id="${qs.get('hover')}"]`)?.classList.add('on');

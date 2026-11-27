@@ -1,6 +1,6 @@
 # Desk portfolio
 
-Neha Pandey's portfolio as a place: a loading screen, a spotlight that finds the desk, objects that react when you hover them, and a scroll that walks the camera into the monitor, where the desktop holds the work.
+Neha Pandey's portfolio as a place: a dark loading bar, a camera that steps into the room, desk objects that react when you hover them, and a scroll that walks the camera into the monitor, where the desktop holds the work.
 
 Plain HTML, CSS and JavaScript. No build step.
 

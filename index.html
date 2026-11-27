@@ -13,29 +13,11 @@
 </head>
 <body class="locked">
 
-<!-- 1 · Loader -->
-<div id="loader" aria-live="polite">
-  <div class="panels" aria-hidden="true">
-    <div class="panel p1"><img src="assets/loader/orchid.webp" alt=""></div>
-    <div class="panel p2"><img src="assets/loader/ipad.webp" alt=""></div>
-    <div class="panel p3"><img src="assets/loader/shark.webp" alt=""></div>
-    <div class="panel p4"><img src="assets/loader/controller.webp" alt=""></div>
-    <div class="panel p5"><img src="assets/loader/diary.webp" alt=""></div>
-    <div class="panel p6"><img src="assets/loader/kuromi.webp" alt=""></div>
-  </div>
-  <div class="loader-shade" aria-hidden="true"></div>
-  <div class="loader-title">
-    <p class="loader-kicker">A portfolio by</p>
-    <h1 class="wordmark"><span>Neha</span><span class="out">Pandey</span></h1>
-    <p class="loader-role">UX designer <i>·</i> Illustration <i>·</i> Orchids <i>·</i> Crochet <i>·</i> Games</p>
-  </div>
-  <div class="loader-foot">
-    <div class="loader-status">
-      <div class="bar"><span id="barFill"></span></div>
-      <p id="tip">Loading the desk</p>
-    </div>
-    <button id="enter" class="prompt" hidden><kbd>E</kbd><span>Press E or tap to step in</span></button>
-    <p id="pct" aria-hidden="true">0%</p>
+<!-- 1 · Loader: dark screen, one bar -->
+<div id="loader" role="status" aria-label="Loading">
+  <div class="load">
+    <div class="bar"><span id="barFill"></span></div>
+    <p id="pct">0%</p>
   </div>
 </div>
 

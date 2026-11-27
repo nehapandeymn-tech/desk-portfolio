@@ -32,11 +32,15 @@ kbd{font:700 11px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;di
 #hotspots{position:absolute;inset:0}
 .spot{position:absolute;pointer-events:none}
 .spot .hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;-webkit-tap-highlight-color:transparent}
-.spot .lift{position:absolute;inset:0;opacity:0;transform-origin:50% 85%;transition:transform .32s cubic-bezier(.2,.9,.3,1.4),opacity .12s,filter .3s;filter:drop-shadow(0 10px 10px rgba(30,12,4,.38))}
-.spot .piece{position:absolute;inset:0;background-image:url(assets/desk.jpg);background-size:1672px 941px;filter:brightness(1.1) saturate(1.08)}
-.spot.on .lift{opacity:1;transform:translateY(-5px) scale(1.035) rotate(var(--tilt,0deg))}
-.spot.on.wiggle .lift{animation:wiggle .5s ease-in-out}
-@keyframes wiggle{25%{transform:translateY(-7px) scale(1.04) rotate(-2deg)}75%{transform:translateY(-6px) scale(1.04) rotate(2deg)}}
+.spot .lift{position:absolute;inset:0;opacity:0;transform-origin:50% 80%;transition:transform .32s cubic-bezier(.2,.9,.3,1.4),opacity .12s,filter .3s;filter:drop-shadow(0 12px 9px rgba(30,12,4,.42));will-change:transform}
+.spot .piece{position:absolute;inset:0;background-image:url(assets/desk.jpg);background-size:1672px 941px;filter:brightness(1.1) saturate(1.08);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.spot.on .lift{opacity:1;transform:perspective(700px) translateY(-7px) scale(1.06) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(var(--tilt,0deg))}
+.spot.flat .lift{filter:none;transition:opacity .25s}
+.spot.flat.on .lift{transform:none}
+.spot.flat .piece{filter:brightness(1.16) saturate(1.1)}
+#screen.hot{filter:brightness(1.12)}
+.spot.on.wiggle:not(.flat) .lift{animation:wiggle .5s ease-in-out}
+@keyframes wiggle{25%{transform:perspective(700px) translateY(-10px) scale(1.07) rotate(-3deg)}75%{transform:perspective(700px) translateY(-8px) scale(1.07) rotate(3deg)}}
 body.zooming #hotspots{pointer-events:none}
 body.zooming .spot .hit{pointer-events:none}
 #glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,45%),rgba(255,214,160,.16),transparent 70%);mix-blend-mode:screen;opacity:var(--hud,1)}

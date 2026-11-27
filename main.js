@@ -127,15 +127,16 @@
   /* The monitor in the illustration shows a live copy of the desktop, so the camera lands on the same picture. */
   const screen = $('#screen');
   function mirror() { const c = ui.cloneNode(true); $('.win-layer', c)?.remove(); $('.player', c).innerHTML = ''; c.inert = true; screen.replaceChildren(c); tick(); }
-  function homography(w, h, q) {
-    const s = [[0, 0], [w, 0], [w, h], [0, h]], A = [];
+  // projective transform taking four source points to four target points, as a CSS matrix3d
+  function homography(s, q) {
+    const A = [];
     for (let i = 0; i < 4; i++) { const [x, y] = s[i], [X, Y] = q[i]; A.push([x, y, 1, 0, 0, 0, -x * X, -y * X, X]); A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y, Y]); }
     for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]];
       for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k]; } }
     const [a, b, c2, d, e, f, g, hh] = A.map((r, i) => r[8] / r[i]);
     return `matrix3d(${a},${d},0,${g},${b},${e},0,${hh},0,0,1,0,${c2},${f},0,1)`;
   }
-  screen.style.transform = homography(UI.w, UI.h, QUAD);
+  screen.style.transform = homography([[0, 0], [UI.w, 0], [UI.w, UI.h], [0, UI.h]], QUAD);
   mirror();
 
   /* ---------------- hotspots ---------------- */
@@ -147,12 +148,16 @@
     const poly = `polygon(${s.pts.map(([x, y]) => `${x - x0}px ${y - y0}px`).join(',')})`;
     const el = document.createElement('div'); el.className = 'spot'; el.dataset.id = s.id;
     el.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;--tilt:${s.tilt || 0}deg`;
-    el.innerHTML = `<div class="lift"><div class="piece" style="clip-path:${poly};background-position:${-x0}px ${-y0}px"></div></div><button class="hit" style="clip-path:${poly}" aria-label="${s.name}"></button>`;
+    const flat = ['window', 'door', 'outlet', 'monitor'].includes(s.id); if (flat) el.classList.add('flat');
+    // each object is cut out along its own outline (assets/cut), so only the object itself lifts
+    const piece = s.id === 'monitor' ? '' : `<div class="lift"><div class="piece" style="-webkit-mask-image:url(assets/cut/${s.id}.png);mask-image:url(assets/cut/${s.id}.png);background-position:${-x0}px ${-y0}px"></div></div>`;
+    el.innerHTML = `${piece}<button class="hit" style="clip-path:${poly}" aria-label="${s.name}"></button>`;
     const hit = el.lastChild;
-    const on = e => { el.classList.add('on'); showTag(s, e); if (s.snd !== 'piano') SND[s.snd](); buzz(8); };
-    const off = () => { el.classList.remove('on', 'wiggle'); tag.classList.remove('show'); pianoKey = -1; };
+    const on = e => { el.classList.add('on'); if (s.id === 'monitor') screen.classList.add('hot'); showTag(s, e); if (s.snd !== 'piano') SND[s.snd](); buzz(8); };
+    const off = () => { el.classList.remove('on', 'wiggle'); if (s.id === 'monitor') screen.classList.remove('hot'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); tag.classList.remove('show'); pianoKey = -1; };
     hit.addEventListener('pointerenter', on); hit.addEventListener('pointerleave', off); hit.addEventListener('focus', () => on()); hit.addEventListener('blur', off);
     hit.addEventListener('pointermove', e => { moveTag(e);
+      if (!flat) { const r = hit.getBoundingClientRect(); el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 16 + 'deg'); el.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 12 + 'deg'); }
       if (s.snd === 'piano') { const r = hit.getBoundingClientRect(), k = Math.floor(clamp((e.clientX - r.left) / r.width, 0, .999) * PENTA.length); if (k !== pianoKey) { pianoKey = k; SND.piano(k); buzz(5); } } });
     hit.addEventListener('click', e => { if (s.id === 'monitor') return travel(1);
       el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('on', 'wiggle'); if (s.snd !== 'piano') SND[s.snd](); buzz([10, 30, 10]);
@@ -165,22 +170,34 @@
 
   /* ---------------- camera ---------------- */
   const scene = $('#scene'), hud = $('#hud');
-  let base = { s: 1, tx: 0, ty: 0 }, end = 1, prog = 0, playerLoaded = false, forced = null, arrive = 1; // forced: fixed camera position for static previews (?fp=0.5)
+  let raf = 0, snap = false;
+  let base = { s: 1, tx: 0, ty: 0 }, end = 1, RECT = QUAD, prog = 0, cam = null, lastT = 0, playerLoaded = false, forced = null, arrive = 1; // forced: fixed camera position for static previews (?fp=0.5)
   function measure() {
     const vw = innerWidth, vh = innerHeight, s = Math.max(vw / IMG.w, vh / IMG.h);
     base = { s, tx: clamp(vw / 2 - FOCUS.x * s, vw - IMG.w * s, 0), ty: clamp(vh * .42 - FOCUS.y * s, vh - IMG.h * s, 0) };
-    end = Math.max(vw / 345, vh / 188);
+    // the monitor as it would look square-on: a rectangle of the viewport's shape, same centre and area as the painted screen
+    const rw = Math.sqrt(347 * 190 * vw / vh), rh = rw * vh / vw;
+    RECT = [[FOCUS.x - rw / 2, FOCUS.y - rh / 2], [FOCUS.x + rw / 2, FOCUS.y - rh / 2], [FOCUS.x + rw / 2, FOCUS.y + rh / 2], [FOCUS.x - rw / 2, FOCUS.y + rh / 2]];
+    end = vw / rw; cam = null;
     render();
   }
   const toView = (x, y) => [base.tx + x * base.s, base.ty + y * base.s];
   function render() {
     const vw = innerWidth, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
-    prog = forced != null ? forced : (max > 0 ? clamp(scrollY / max) : 0);
+    const want = forced != null ? forced : (max > 0 ? clamp(scrollY / max) : 0), now = performance.now();
+    // the camera eases after the scroll position instead of snapping to every wheel tick
+    if (cam == null || reduced || forced != null || snap) cam = want;
+    else cam += (want - cam) * (1 - Math.exp(-Math.min(64, now - lastT) / 130));
+    if (Math.abs(want - cam) < .0003) cam = want;
+    lastT = now; snap = false; prog = cam;
+    if (cam !== want && !raf) raf = requestAnimationFrame(() => { raf = 0; render(); });
     const z = easeIO(clamp(prog / .86)), s = base.s * Math.pow(end / base.s, z) * (1 + .22 * arrive);
     // arrive: 1 = just inside the doorway, 0 = settled in the room
     const [fx0, fy0] = toView(FOCUS.x, FOCUS.y), fx = lerp(fx0, vw / 2, z) - vw * .1 * arrive, fy = lerp(fy0, vh / 2, z) + vh * .03 * arrive;
     stage.style.setProperty('--in', Math.pow(arrive, 1.5));
-    scene.style.transform = `translate3d(${fx - FOCUS.x * s}px,${fy - FOCUS.y * s}px,0) scale(${s})`;
+    // the room turns as the camera closes in, so the painted screen ends up square to the viewport and fills it exactly
+    const turn = QUAD.map((q, i) => [lerp(q[0], RECT[i][0], z), lerp(q[1], RECT[i][1], z)]);
+    scene.style.transform = `translate3d(${fx - FOCUS.x * s}px,${fy - FOCUS.y * s}px,0) scale(${s})` + (z > 0 ? ' ' + homography(QUAD, turn) : '');
     screen.style.setProperty('--shade', 1 - z);
     stage.style.setProperty('--hud', 1 - clamp(prog / .06));
     document.body.classList.toggle('zooming', prog > .015);
@@ -193,14 +210,14 @@
     if (!live) closeWinQuiet();
   }
   function closeWinQuiet() { layer.hidden = true; }
-  let raf = 0; addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }, { passive: true });
+  addEventListener('scroll', () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(() => { raf = 0; render(); }); } }, { passive: true });
   addEventListener('resize', measure);
 
   let travelRaf = 0;
   function travel(to, instant) {
     cancelAnimationFrame(travelRaf); closeWinQuiet();
     const max = document.documentElement.scrollHeight - innerHeight, from = scrollY, target = to * max;
-    if (instant || reduced) { scrollTo(0, target); return; }
+    if (instant || reduced) { snap = true; scrollTo(0, target); return; }
     const dur = 400 + 1900 * Math.abs(target - from) / max, t0 = performance.now(); SND.whoosh();
     const step = now => { const t = clamp((now - t0) / dur); scrollTo(0, lerp(from, target, easeIO(t))); if (t < 1) travelRaf = requestAnimationFrame(step); };
     travelRaf = requestAnimationFrame(step);

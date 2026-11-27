@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neha Pandey · UX designer</title>
+<meta name="description" content="Neha Pandey's portfolio. Walk up to the desk, then explore the work on the desktop.">
+<meta name="theme-color" content="#0b0a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked">
+
+<!-- 1 · Loader -->
+<div id="loader" aria-live="polite">
+  <div class="panels" aria-hidden="true">
+    <div class="panel p1"><img src="assets/loader/orchid.webp" alt=""></div>
+    <div class="panel p2"><img src="assets/loader/ipad.webp" alt=""></div>
+    <div class="panel p3"><img src="assets/loader/shark.webp" alt=""></div>
+    <div class="panel p4"><img src="assets/loader/controller.webp" alt=""></div>
+    <div class="panel p5"><img src="assets/loader/diary.webp" alt=""></div>
+    <div class="panel p6"><img src="assets/loader/kuromi.webp" alt=""></div>
+  </div>
+  <div class="loader-shade" aria-hidden="true"></div>
+  <div class="loader-title">
+    <p class="loader-kicker">A portfolio by</p>
+    <h1 class="wordmark"><span>Neha</span><span class="out">Pandey</span></h1>
+    <p class="loader-role">UX designer <i>·</i> Illustration <i>·</i> Orchids <i>·</i> Crochet <i>·</i> Games</p>
+  </div>
+  <div class="loader-foot">
+    <div class="loader-status">
+      <div class="bar"><span id="barFill"></span></div>
+      <p id="tip">Loading the desk</p>
+    </div>
+    <button id="enter" class="prompt" hidden><kbd>E</kbd><span>Press E or tap to step in</span></button>
+    <p id="pct" aria-hidden="true">0%</p>
+  </div>
+</div>
+
+<!-- 2 · The room -->
+<div id="stage" aria-label="Neha's desk">
+  <div id="scene">
+    <img id="deskimg" src="assets/desk.jpg" alt="A sunlit desk with a monitor, laptop, tablet, an orchid, books, a keyboard instrument and a shark plush" draggable="false">
+    <div id="screen" aria-hidden="true"></div>
+    <div id="hotspots"></div>
+  </div>
+  <div id="glow" aria-hidden="true"></div>
+  <div id="dark" aria-hidden="true"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="brand"><span class="logo">N.</span><span>Neha Pandey</span></div>
+      <div class="hud-actions">
+        <button id="sound" class="chip" aria-pressed="true">Sound on</button>
+        <button id="skip" class="chip">Skip to work</button>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="area">
+        <p class="area-kicker">UX designer · Portfolio</p>
+        <p class="area-name">Neha’s desk</p>
+      </div>
+      <button id="explore" class="prompt"><kbd>E</kbd><span>Explore desk</span></button>
+      <p class="scroll-hint">or scroll to walk up to the screen</p>
+    </div>
+  </div>
+  <div id="tag" role="status"><b></b><span></span></div>
+</div>
+
+<!-- 3 · The desktop -->
+<div id="desktop" aria-hidden="true">
+  <div class="ui">
+    <header class="menubar">
+      <div class="mb-left"><span class="logo">N.</span><span class="mb-name">Neha’s desktop</span></div>
+      <time class="clock">00:00</time>
+    </header>
+
+    <main class="area-ui">
+      <section class="col-work">
+        <article class="featured" tabindex="0">
+          <div class="f-text">
+            <div class="f-meta"><span class="eyebrow">Featured work</span><span class="pill f-role"></span></div>
+            <div class="f-title-block">
+              <h2 class="f-title"></h2>
+              <p class="f-desc"></p>
+              <div class="f-tags"></div>
+            </div>
+            <div class="f-controls">
+              <span class="f-pos">1 / 5</span>
+              <div class="f-btns">
+                <button class="round f-prev" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+                <button class="round f-next" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="f-image"><img alt=""></div>
+        </article>
+
+        <section class="work-window">
+          <div class="ww-bar"><span>Selected work</span><span class="pill teal">5 case studies</span></div>
+          <div class="ww-rows"></div>
+        </section>
+
+        <nav class="icons">
+          <button class="icon" data-open="about"><span class="art doc"><b class="serif">N.</b><i></i><i></i></span><span class="lbl">About me</span></button>
+          <button class="icon" data-open="resume"><span class="art doc"><b class="cv">CV</b><i></i><i></i></span><span class="lbl">Résumé</span></button>
+          <button class="icon" data-open="personal"><span class="art doc"><b class="star">✳</b><i></i><i></i></span><span class="lbl">Personal projects</span></button>
+          <button class="icon" data-open="games"><span class="art app"><svg viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8zM7 10.5v3M5.5 12h3M15 11h.01M18 13h.01"/></svg></span><span class="lbl">Games</span></button>
+          <button class="icon" data-open="folder"><span class="art folder"><svg viewBox="0 0 64 64"><path d="M4 14a5 5 0 0 1 5-5h15l6 7h25a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#D78C1F"/><rect x="4" y="21" width="56" height="35" rx="5" fill="#F1B04A"/></svg></span><span class="lbl">Do not open</span></button>
+        </nav>
+      </section>
+
+      <aside class="col-music">
+        <div class="music">
+          <h3>At my desk</h3>
+          <p>A little music while you explore</p>
+          <div class="player" data-src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0"></div>
+          <a class="spot-link" href="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn" target="_blank" rel="noopener">Open playlist in Spotify ↗</a>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="taskbar">
+      <div class="tb-left">
+        <button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to desk</button>
+        <span class="tb-id">Neha · UX designer</span>
+      </div>
+      <div class="tb-hints"><span><kbd>←</kbd><kbd>→</kbd> Browse work</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Back to desk</span></div>
+    </footer>
+
+    <div class="win-layer" hidden>
+      <div class="win" role="dialog" aria-modal="true">
+        <div class="win-bar"><span class="win-title"></span><button class="win-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="win-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="scroller" aria-hidden="true"></div>
+<script src="main.js"></script>
+</body>
+</html>
